@@ -405,3 +405,59 @@ export function ContactCta() {
     </section>
   );
 }
+
+
+const FAQ_ITEMS = [
+  {
+    question: "Que tipo de projeto você desenvolve?",
+    answer: "Desenvolvimento de sites institucionais, landing pages e sistemas web personalizados. A solução é definida de acordo com o objetivo e a necessidade de cada negócio.",
+  },
+  {
+    question: "Como funciona o orçamento?",
+    answer: "Primeiro entendemos o que você precisa, quais funcionalidades são importantes e o resultado esperado. Com esse escopo, preparo uma proposta adequada ao projeto.",
+  },
+  {
+    question: "Quanto tempo leva para ficar pronto?",
+    answer: "O prazo depende do tamanho do projeto, das funcionalidades e dos materiais necessários. Depois de entender o escopo, apresento uma previsão realista antes de começar.",
+  },
+  {
+    question: "Posso solicitar alterações durante o desenvolvimento?",
+    answer: "Sim. O processo prevê alinhamentos para validar a direção do projeto. Mudanças que alterem o escopo podem exigir revisão de prazo e orçamento.",
+  },
+  {
+    question: "Você oferece suporte depois da entrega?",
+    answer: "Podemos combinar suporte e evolução após a publicação. O formato é definido conforme as necessidades do projeto.",
+  },
+] as const;
+
+export function FaqSection() {
+  return (
+    <section className="faq-section border-b border-border">
+      <div className="mx-auto grid max-w-7xl gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-28">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <SectionHeading
+            eyebrow="Dúvidas frequentes"
+            title="Tudo começa com uma boa conversa."
+            description="Algumas respostas para você entender como podemos tirar sua ideia do papel, com clareza em cada etapa."
+          />
+          <Link to="/contato" className="mt-7 inline-flex items-center gap-2 font-medium text-primary hover:underline">
+            Ainda tem dúvidas? Fale comigo <ArrowRight className="size-4" />
+          </Link>
+        </div>
+        <div className="faq-list divide-y divide-border rounded-2xl border border-border bg-card/40 px-5 sm:px-7">
+          {FAQ_ITEMS.map((item, index) => (
+            <details key={item.question} className="faq-item group" open={index === 0}>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-6 text-left font-semibold marker:content-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span>{item.question}</span>
+                <span className="faq-toggle grid size-8 shrink-0 place-items-center rounded-full border border-border text-primary transition-transform duration-300 group-open:rotate-45" aria-hidden>
+                  <span className="text-xl font-normal leading-none">+</span>
+                </span>
+              </summary>
+              <p className="max-w-2xl pb-6 pr-10 leading-relaxed text-muted-foreground">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
