@@ -157,6 +157,13 @@ export const ensureAdminAccount = createServerFn({ method: "POST" })
     const { error: confirmError } = await supabaseAdmin.auth.admin.updateUserById(existing.id, {
       email_confirm: true,
     });
-    if (confirmError) console.error("ensureAdminAccount confirmation failed", confirmError.message);
+    if (confirmError) {
+      console.error("ensureAdminAccount confirmation failed", confirmError.message);
+      return { ok: true };
+    }
+    const { error: roleError } = await supabaseAdmin
+      .from("user_roles")
+      .upsert({ user_id: existing.id, role: "admin" }, { onConflict: "user_id,role" });
+    if (roleError) console.error("ensureAdminAccount role grant failed", roleError.message);
     return { ok: true };
   });
