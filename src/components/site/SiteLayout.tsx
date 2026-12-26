@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Menu, Send } from "lucide-react";
+import { ArrowUp, Menu, Send } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Logo, WhatsAppIcon } from "@/components/brand/Logo";
@@ -196,8 +196,35 @@ function Footer() {
 }
 
 export function SiteLayout({ children }: { children: ReactNode }) {
+  const { data } = useSuspenseQuery(siteQuery);
+  const { contact } = data.settings;
+  const wa = whatsappLink(contact.whatsapp, contact.whatsappMessage);
+  const [progress, setProgress] = useState(0);
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        setProgress(scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0);
+        setShowTop(window.scrollY > 520);
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-background">
+    <div className="site-shell flex min-h-screen flex-col overflow-x-clip bg-background">
+      <div className="scroll-progress" style={{ transform: "scaleX(" + progress / 100 + ")" }} aria-hidden="true" />
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
@@ -205,10 +232,33 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         Pular para o conteúdo
       </a>
       <Header />
-      <main id="conteudo" className="flex-1">
+      <main id="conteudo" className="site-main flex-1">
         {children}
       </main>
       <Footer />
+      <div className="floating-actions" aria-label="Ações rápidas">
+        {wa && (
+          <a
+            href={wa}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="floating-whatsapp"
+            aria-label="Conversar pelo WhatsApp"
+          >
+            <WhatsAppIcon className="size-5" />
+            <span>Vamos conversar</span>
+          </a>
+        )}
+        <button
+          type="button"
+          className={cn("back-to-top", showTop && "back-to-top-visible")}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label="Voltar ao topo"
+          tabIndex={showTop ? 0 : -1}
+        >
+          <ArrowUp className="size-5" />
+        </button>
+      </div>
     </div>
   );
 }

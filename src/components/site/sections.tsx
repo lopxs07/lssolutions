@@ -63,17 +63,22 @@ export function Hero() {
               </Button>
             )}
           </div>
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium tracking-wide text-muted-foreground">
+            <span className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-primary" /> Atendimento direto</span>
+            <span className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-primary" /> Soluções personalizadas</span>
+            <span className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-primary" /> Do conceito à entrega</span>
+          </div>
         </div>
 
-        <div className="relative">
-          <div className="relative overflow-hidden rounded-2xl border border-border shadow-card">
+        <div className="hero-visual relative">
+          <div className="hero-image-frame relative overflow-hidden rounded-2xl border border-border shadow-card">
             <img
               src={heroImage.url}
               alt="Notebook preto com o monograma LS iluminado por luz azul"
               width={1472}
               height={1104}
               fetchPriority="high"
-              className="aspect-[4/3] w-full object-cover"
+              className="hero-image aspect-[4/3] w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-background/70 via-transparent to-transparent" />
           </div>
@@ -97,7 +102,7 @@ export function ServiceCard({ service, index }: { service: PublicService; index:
       <Link
         to="/servicos/$slug"
         params={{ slug: service.slug }}
-        className="group relative flex h-full flex-col rounded-xl border border-border bg-card/70 p-6 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-glow focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        className="service-card group relative flex h-full flex-col rounded-xl border border-border bg-card/70 p-6 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-glow focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Icon className="size-7 text-primary" strokeWidth={1.6} aria-hidden />
         <h3 className="mt-5 text-lg font-semibold">{service.title}</h3>
