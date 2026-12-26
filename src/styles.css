@@ -435,3 +435,13 @@
     animation: none;
   }
 }
+
+
+/* FAQ: interação nativa, acessível por teclado e sem dependências extras */
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::marker { content: ""; }
+.faq-item summary:hover .faq-toggle { border-color: color-mix(in oklab, var(--primary) 60%, var(--border)); background: color-mix(in oklab, var(--primary) 10%, transparent); }
+.faq-item[open] summary { color: var(--foreground); }
+.faq-item > p { animation: faq-open 240ms ease both; }
+@keyframes faq-open { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .faq-item > p { animation: none; } }
