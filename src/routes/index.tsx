@@ -6,6 +6,7 @@ import {
   AboutSection,
   ContactCta,
   Hero,
+  FaqSection,
   PortfolioSection,
   ProcessSection,
   ServicesSection,
@@ -37,6 +38,7 @@ function Page() {
       <AboutSection />
       <PortfolioSection />
       <ProcessSection />
+      <FaqSection />
       <ContactCta />
     </SiteLayout>
   );
