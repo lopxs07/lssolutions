@@ -86,22 +86,77 @@ export const submitContact = createServerFn({ method: "POST" })
 export const ensureAdminAccount = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ email: z.string().trim().email().max(255) }).parse(d))
   .handler(async ({ data }): Promise<{ ok: true }> => {
-    const email = data.email.toLowerCase();
+    const email = data.email.trim().toLowerCase();
+    // Keep the first-access endpoint closed to every address except the sole owner.
+    if (email !== "lopxs33@gmail.com") return { ok: true };
+
+    const request = getRequest();
+    const headers = request.headers;
+    const visitorIp =
+      headers.get("cf-connecting-ip") ??
+      headers.get("x-real-ip") ??
+      headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "unknown";
+    const hashSecret = process.env["RATE_LIMIT_HASH_SECRET"];
+    if (!hashSecret || hashSecret.length < 32 || visitorIp === "unknown") return { ok: true };
+
+    const hmacKey = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(hashSecret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"],
+    );
+    const digest = await crypto.subtle.sign(
+      "HMAC",
+      hmacKey,
+      new TextEncoder().encode(`admin-access:${email}:${visitorIp}`),
+    );
+    const visitorHash = Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: allowed } = await supabaseAdmin
+    const { data: allowed, error: allowlistError } = await supabaseAdmin
       .from("admin_allowlist")
       .select("email")
       .eq("email", email)
       .maybeSingle();
-    if (allowed) {
-      const { error } = await supabaseAdmin.auth.admin.createUser({
-        email,
-        email_confirm: true,
-        password: `${crypto.randomUUID()}${crypto.randomUUID()}`,
-      });
-      if (error && !/already|registered|exists/i.test(error.message)) {
-        console.error("ensureAdminAccount failed", error.message);
-      }
+    if (allowlistError || !allowed) return { ok: true };
+
+    const { data: rateAllowed, error: rateError } = await supabaseAdmin.rpc(
+      "consume_contact_rate_limit",
+      { p_visitor_hash: visitorHash, p_max_attempts: 3, p_window_seconds: 900 },
+    );
+    if (rateError || rateAllowed !== true) return { ok: true };
+
+    const { data: created, error: createError } = await supabaseAdmin.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      password: `${crypto.randomUUID()}${crypto.randomUUID()}`,
+    });
+
+    if (created.user) return { ok: true };
+    if (createError && !/already|registered|exists/i.test(createError.message)) {
+      console.error("ensureAdminAccount failed", createError.message);
+      return { ok: true };
     }
+
+    // Existing accounts are promoted only through the DB trigger's allowlist check.
+    const { data: users, error: listError } = await supabaseAdmin.auth.admin.listUsers({
+      page: 1,
+      perPage: 1000,
+    });
+    if (listError) {
+      console.error("ensureAdminAccount list users failed", listError.message);
+      return { ok: true };
+    }
+    const existing = users.users.find((user) => user.email?.trim().toLowerCase() === email);
+    if (!existing) return { ok: true };
+
+    const { error: confirmError } = await supabaseAdmin.auth.admin.updateUserById(existing.id, {
+      email_confirm: true,
+    });
+    if (confirmError) console.error("ensureAdminAccount confirmation failed", confirmError.message);
     return { ok: true };
   });
