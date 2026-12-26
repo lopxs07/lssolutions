@@ -9,7 +9,8 @@ export async function getAdminSession(): Promise<
 > {
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return { status: "signed-out" };
-  const email = data.user.email ?? "";
+  const email = (data.user.email ?? "").trim().toLowerCase();
+  if (email !== "lopxs33@gmail.com") return { status: "denied", email };
   const { data: isAdmin } = await supabase.rpc("has_role", {
     _user_id: data.user.id,
     _role: "admin",
