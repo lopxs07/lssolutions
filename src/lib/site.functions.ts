@@ -22,7 +22,7 @@ export const submitContact = createServerFn({ method: "POST" })
     const visitorIp =
       headers.get("cf-connecting-ip") ??
       headers.get("x-real-ip") ??
-      headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ??
       "unknown";
     const hashSecret = process.env["RATE_LIMIT_HASH_SECRET"];
     if (!hashSecret || hashSecret.length < 32 || visitorIp === "unknown") {
@@ -95,7 +95,7 @@ export const ensureAdminAccount = createServerFn({ method: "POST" })
     const visitorIp =
       headers.get("cf-connecting-ip") ??
       headers.get("x-real-ip") ??
-      headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+      headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ??
       "unknown";
     const hashSecret = process.env["RATE_LIMIT_HASH_SECRET"];
     if (!hashSecret || hashSecret.length < 32 || visitorIp === "unknown") return { ok: true };
